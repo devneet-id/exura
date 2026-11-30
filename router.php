@@ -2,7 +2,7 @@
 /**
  * Router of `php cast` — serves one folder (exploration/ or a scenario/<name>/) as the site root.
  *
- *   /core/<file>      the Exura files of core/ (fetched by `php exura`), for every folder
+ *   /core/<file>      the Exura files, from the clones in core/ (`php cast init`), for every folder
  *   a file            served as is; .php files run
  *   anything else     the nearest index.php up the path (exuraphp routes: /api/notes → api/index.php),
  *                     else the nearest index.html (exurajs router: /user/42 → index.html)
@@ -12,10 +12,17 @@ $repo = __DIR__;
 $root = rtrim(str_replace('\\', '/', $_SERVER['DOCUMENT_ROOT']), '/');
 $path = rawurldecode(parse_url($_SERVER['REQUEST_URI'], PHP_URL_PATH) ?? '/');
 
-// core/: one copy of Exura for every folder
+// core/: the three packages cloned by `php cast init`; pages link /core/exura.css …
 if (str_starts_with($path, '/core/')) {
+  $name = substr($path, 6);
+  $map = [
+    'exura.css'      => 'exuracss/dist/exura.css',
+    'exura-clip.css' => 'exuracss/dist/exura-clip.css',
+    'exura.js'       => 'exurajs/dist/exura.js',
+    'exura.php'      => 'exuraphp/dist/exura.php',
+  ];
   $core = realpath("$repo/core");
-  $file = $core ? realpath($core . '/' . substr($path, 6)) : false;
+  $file = $core ? realpath($core . '/' . ($map[$name] ?? $name)) : false;
   if ($file && str_starts_with($file, $core . DIRECTORY_SEPARATOR) && is_file($file)) {
     $type = ['css' => 'text/css', 'js' => 'text/javascript', 'php' => 'text/plain'][pathinfo($file, PATHINFO_EXTENSION)] ?? 'application/octet-stream';
     header("Content-Type: $type; charset=utf-8");
@@ -23,15 +30,9 @@ if (str_starts_with($path, '/core/')) {
     readfile($file);
     return true;
   }
-  $fetch = [
-    'exura.css'      => 'php exura css',
-    'exura-clip.css' => 'php exura css --part=clip',
-    'exura.js'       => 'php exura js',
-    'exura.php'      => 'php exura php',
-  ][substr($path, 6)] ?? 'php exura setup';
   http_response_code(404);
   header('Content-Type: text/plain; charset=utf-8');
-  echo "Not in core/ yet: $path (run: $fetch)";
+  echo "Not in core/ yet: $path (run: php cast init)";
   return true;
 }
 

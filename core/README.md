@@ -1,14 +1,11 @@
 # core/
 
-The Exura files every exploration and scenario uses. Filled by `php exura`, never by hand, never committed:
+The three packages, cloned by `php cast init` — never copied by hand, never committed (git-ignored):
 
-| File | Fetched by |
-|---|---|
-| `exura.css` | `php exura css` |
-| `exura-clip.css` | `php exura css --part=clip` |
-| `exura.js` | `php exura js` |
-| `exura.php` | `php exura php` |
+| Folder | Repository | Pages get |
+|---|---|---|
+| `exuracss/` | devneet-id/exuracss | `/core/exura.css`, `/core/exura-clip.css` ← `dist/` |
+| `exurajs/` | devneet-id/exurajs | `/core/exura.js` ← `dist/` |
+| `exuraphp/` | devneet-id/exuraphp | PHP requires `core/exuraphp/dist/exura.php` |
 
-`php exura setup --dist=core/ --tags=1.1.0 --install` fetches css, js and php at once; the clip comes with `php exura css --part=clip`.
-
-Pages link them as `/core/exura.css`; PHP finds `core/exura.php` by walking up the folders.
+Each clone is on `1.x`; `php cast use --exurajs=<branch>` puts one on another branch, `php cast use` puts them all back, `php cast update` pulls them.

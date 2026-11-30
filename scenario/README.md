@@ -1,6 +1,6 @@
 # Scenarios
 
-One possibility per folder. Each one is a small, standalone site that uses only `core/` (fetched by `php exura`) and its own `index.css` / `index.js` / `api/`.
+One possibility per folder. Each one is a small, standalone site that uses only `core/` (cloned by `php cast init`) and its own `index.css` / `index.js` / `api/`.
 
 ```bash
 php cast scenario --name=exuracss-grid

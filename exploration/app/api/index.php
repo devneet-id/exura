@@ -11,14 +11,14 @@
  *   DELETE notes        delete all
  */
 
-// core/exura.php, as fetched by `php exura php` (the nearest core/ up the folders)
-for ($dir = __DIR__; !is_file("$dir/core/exura.php") && dirname($dir) !== $dir; $dir = dirname($dir));
-if (!is_file("$dir/core/exura.php")) {
+// core/exuraphp/dist/exura.php, cloned by `php cast init` (the nearest core/ up the folders)
+for ($dir = __DIR__; !is_file("$dir/core/exuraphp/dist/exura.php") && dirname($dir) !== $dir; $dir = dirname($dir));
+if (!is_file("$dir/core/exuraphp/dist/exura.php")) {
   http_response_code(500);
   header('Content-Type: application/json');
-  exit(json_encode(['error' => ['message' => 'core/exura.php is missing (run: php exura php)']]));
+  exit(json_encode(['error' => ['message' => 'core/exuraphp/dist/exura.php is missing (run: php cast init)']]));
 }
-require "$dir/core/exura.php";
+require "$dir/core/exuraphp/dist/exura.php";
 
 // a tiny JSON file store (app/.data is git-ignored)
 function notes(?array $save = null): array {

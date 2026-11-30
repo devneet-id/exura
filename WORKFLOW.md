@@ -1,6 +1,8 @@
 # Workflow — how the Exura series is developed
 
-Read this first, whether you are a human or an AI starting a new session. Then [AGENTS.md](AGENTS.md) (the laws of this repo) and, if it exists, [HANDOFF.md](HANDOFF.md) (where the last session stopped).
+> **Moving.** The workshop is now the `dev` branch of devneet-id/exura (it was devneet-id/exura-dev). The workflow on `dev` is still to be discussed with anwarachilles; until then this file describes the cycle, with the new `core/` casts.
+
+Read this first, whether you are a human or an AI starting a new session. Then [AGENTS.md](AGENTS.md) (the laws of this repo).
 
 ## The repositories and their roles
 
@@ -29,22 +31,21 @@ Always use the **devneet-id** repositories. `AnwarAchilles/exuracss`, `exurajs` 
       │
 5. develop      in the package repo: fix the issue on a branch, PR, link the issue
       │
-6. release      raise the version, build dist/, tag → `php exura` can fetch it
+6. release      raise the version, build dist/, tag
       │
-7. prove        back in exura-dev: fetch the new tag; the scenario that showed the ✗ now shows ✓
+7. prove        back in the workshop: `php cast use` / `update`; the scenario that showed the ✗ now shows ✓
 ```
 
 ### 1–2 · Explore (exura-dev)
 
 ```bash
 composer install
-php exura setup --dist=core/ --tags=1.1.0 --install
-php exura css --part=clip
+php cast init
 php cast exploration
 php cast scenario
 ```
 
-- `php exura` fetches the released files of the three packages into `core/` (a tag such as `1.1.0`, or a branch such as `1.x` for the latest).
+- `php cast init` clones the three packages into `core/` on `1.x`; `php cast use --<package>=<branch>` puts one on another branch.
 - `php cast exploration` serves every component; `php cast scenario --name=…` serves one possibility.
 - No tests: a scenario shows its own result. exurajs and exuraphp scenarios print ✓ / ✗ in the page; exuracss scenarios say what you should see.
 - A new possibility to check → a new folder in `scenario/` (see [scenario/README.md](scenario/README.md)). That part is done here, directly.
@@ -74,7 +75,7 @@ A finding about Rune (the tool beneath the runites) goes to devneet-id/rune, not
 ### 7 · Prove (exura-dev)
 
 ```bash
-php exura setup --tags=1.1.1 --install
+php cast update
 php cast scenario --name=<the scenario that showed it>
 ```
 

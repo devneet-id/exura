@@ -4,11 +4,14 @@
  * E X U R A - D E V
  * The development server of this workbench.
  *
- * `php exura` fetches exuracss, exurajs and exuraphp into core/;
+ * The workshop of the Exura series, on the `dev` branch of devneet-id/exura.
+ * core/ holds clones of exuracss, exurajs and exuraphp (`php cast init`, `php cast use`);
  * this runite serves one folder — exploration/ or a scenario — with core/ beside it.
  *
  * Run this script using:
  *   $ php cast
+ *   $ php cast init
+ *   $ php cast use --exurajs=<branch>
  *   $ php cast exploration
  *   $ php cast scenario --name=exuracss-grid
  *   $ php cast serve --path=scenario/exurajs-counter --port=9000
@@ -54,15 +57,18 @@ Specter::ether()::essence()::entity();
  * The settings of this runite.
  *   EXURA_DEV_HOST  where the folder is served
  *   EXURA_DEV_PORT  its port (--port changes it for one run)
- *   EXURA_DEV_CORE  what `php exura` puts in core/, and the cast that fetches each
+ *   EXURA_DEV_REPO  where the packages are cloned from
+ *   EXURA_DEV_BASE  the branch every package is on, unless `php cast use` says otherwise
+ *   EXURA_DEV_CORE  each package in core/, and the files its dist/ gives the pages
  */
 const EXURA_DEV_HOST = 'localhost';
 const EXURA_DEV_PORT = '8080';
+const EXURA_DEV_REPO = 'https://github.com/devneet-id';
+const EXURA_DEV_BASE = '1.x';
 const EXURA_DEV_CORE = [
-  'exura.css'=> 'php exura css',
-  'exura-clip.css'=> 'php exura css --part=clip',
-  'exura.js'=> 'php exura js',
-  'exura.php'=> 'php exura php',
+  'exuracss'=> ['dist/exura.css', 'dist/exura-clip.css'],
+  'exurajs'=> ['dist/exura.js'],
+  'exuraphp'=> ['dist/exura.php'],
 ];
 
 // Rune ends every run with a bare `exit` (aether_exit), so the exit code is always 0.
@@ -92,13 +98,42 @@ function exura_dev_spell( String $key, String $default ) {
   return ($value === false || $value === '' || $value === '1') ? $default : trim((string) $value);
 }
 
-// core/ filled? a missing file is only a warning: the pages that need it show it
+// core/ filled? a missing package is only a warning: the pages that need it show it
 function exura_dev_core() {
-  foreach (EXURA_DEV_CORE as $file => $fetch) {
-    if (!is_file(__DIR__ . "/core/$file")) {
-      exura_dev_line('fail', "core/$file is missing — run: $fetch");
+  foreach (EXURA_DEV_CORE as $package => $files) {
+    foreach ($files as $file) {
+      if (!is_file(__DIR__ . "/core/$package/$file")) {
+        exura_dev_line('fail', "core/$package/$file is missing — run: php cast init");
+      }
     }
   }
+}
+
+// run git in this repo or in a clone; its output goes to the terminal
+function exura_dev_git( String $args, String $dir = '' ) {
+  $where = $dir === '' ? '' : '-C ' . escapeshellarg($dir) . ' ';
+  passthru("git $where$args", $code);
+  return $code === 0;
+}
+
+// the branch a clone of core/ is on
+function exura_dev_branch( String $package ) {
+  $dir = __DIR__ . "/core/$package";
+  return is_dir("$dir/.git") ? trim((string) shell_exec('git -C ' . escapeshellarg($dir) . ' rev-parse --abbrev-ref HEAD')) : '';
+}
+
+// put a package of core/ on a branch: clone it the first time, else fetch, switch and pull
+function exura_dev_use( String $package, String $branch ) {
+  $dir = __DIR__ . "/core/$package";
+  if (!is_dir("$dir/.git")) {
+    $url = EXURA_DEV_REPO . "/$package.git";
+    exura_dev_line('info', "core/$package ← $url ($branch)");
+    return exura_dev_git('clone --branch ' . escapeshellarg($branch) . ' ' . escapeshellarg($url) . ' ' . escapeshellarg($dir));
+  }
+  exura_dev_line('info', "core/$package → $branch");
+  return exura_dev_git('fetch origin', $dir)
+    && exura_dev_git('switch ' . escapeshellarg($branch), $dir)
+    && exura_dev_git('pull --ff-only', $dir);
 }
 
 // every scenario: a folder of scenario/ with an index.html or index.php
@@ -145,6 +180,66 @@ function exura_dev_serve( String $path ) {
 Aether::begin();
 Chanter::begin();
 Keeper::begin();
+
+
+/* 0 · CORE
+ * core/ holds clones of the three packages, on 1.x unless told otherwise
+ * $ php cast init                                    clone the three into core/
+ * $ php cast update                                  pull dev and every clone of core/
+ * $ php cast use --exurajs=claude/fix-x              a package on an agent's branch
+ * $ php cast use                                     every package back on 1.x
+ * */
+Chanter::cast(
+  arg: 'init',
+  echo: 'Clone exuracss, exurajs and exuraphp into core/ (on 1.x)',
+  execute: function() {
+    foreach (array_keys(EXURA_DEV_CORE) as $package) {
+      if (is_dir(__DIR__ . "/core/$package/.git")) {
+        exura_dev_line('ok', "core/$package is there (" . exura_dev_branch($package) . ')');
+        continue;
+      }
+      if (!exura_dev_use($package, EXURA_DEV_BASE)) return exura_dev_fail();
+    }
+    exura_dev_core();
+  }
+);
+
+Chanter::cast(
+  arg: 'update',
+  echo: 'Pull this workshop and every clone of core/',
+  execute: function() {
+    if (!exura_dev_git('pull --ff-only', __DIR__)) return exura_dev_fail();
+    foreach (array_keys(EXURA_DEV_CORE) as $package) {
+      $dir = __DIR__ . "/core/$package";
+      if (!is_dir("$dir/.git")) {
+        exura_dev_line('fail', "core/$package is missing — run: php cast init");
+        continue;
+      }
+      exura_dev_line('info', "core/$package (" . exura_dev_branch($package) . ')');
+      if (!exura_dev_git('pull --ff-only', $dir)) return exura_dev_fail();
+    }
+  }
+);
+
+Chanter::cast(
+  arg: 'use --exuracss --exurajs --exuraphp',
+  echo: 'Put a package of core/ on a branch: --exurajs=<branch> (none = every package on 1.x)',
+  execute: function() {
+    // read every spell first
+    $chosen = [];
+    foreach (array_keys(EXURA_DEV_CORE) as $package) {
+      $branch = exura_dev_spell($package, '');
+      if ($branch !== '') $chosen[$package] = $branch;
+    }
+    if (!$chosen) {
+      $chosen = array_fill_keys(array_keys(EXURA_DEV_CORE), EXURA_DEV_BASE);
+    }
+    foreach ($chosen as $package => $branch) {
+      if (!exura_dev_use($package, $branch)) return exura_dev_fail();
+    }
+    exura_dev_core();
+  }
+);
 
 
 /* I · EXPLORATION
@@ -203,7 +298,7 @@ Chanter::cast(
 );
 
 
-// Three files fetched by exura into core/,
+// Three packages cloned into core/,
 // served beside every folder by cast.
 
 #sentinel-codex
