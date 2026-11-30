@@ -1,16 +1,16 @@
 # Working in exura-dev
 
-For humans and AI agents. Start with [WORKFLOW.md](WORKFLOW.md) — the roles of the repositories and the cycle explore → issue → develop → release — and [HANDOFF.md](HANDOFF.md) if it exists.
+For humans and AI agents. Start with [WORKFLOW.md](WORKFLOW.md) — the roles of the repositories and the cycle explore → issue → develop → release —.
 
 Knowledge of the series lives in [devneet-id/lore](https://github.com/devneet-id/lore) (`realms/exura/`); read it first.
 
 ## Laws
 
-1. **This repo uses Exura; it does not hold it.** exuracss, exurajs and exuraphp are changed and released in their own repositories. Here they arrive only through `php exura`, into `core/` — never copied by hand, never committed.
-2. **Pages use what users get.** Every exploration and scenario links `/core/…`; PHP requires `core/exura.php`.
+1. **This repo uses Exura; it does not hold it.** exuracss, exurajs and exuraphp are changed and released in their own repositories. Here they arrive only as clones in `core/` (`php cast init`, `php cast use`) — never copied by hand, never committed.
+2. **Pages use what users get.** Every exploration and scenario links `/core/…`; PHP requires `core/exuraphp/dist/exura.php`.
 3. **The packages stay independent.** `exploration/app/` and a scenario may combine them; a package must never require another.
 4. **No tests — the pages show it.** A scenario says in its header what must hold; exurajs and exuraphp scenarios check themselves in the page (`expect(label, ok)` → ✓ / ✗). Never hide a ✗ to make a page look green: a ✗ is a finding.
-5. **Two runites, two jobs.** `exura` fetches into `core/`; `cast` serves a folder. New routines become casts, following the [Rune laws](https://github.com/devneet-id/lore/blob/main/realms/rune/lore/acts/4-the-beyond/laws.md) (shebang on line 1, keep the `#sentinel-*` markers).
+5. **One runite.** `cast` fills `core/` (`init`, `use`, `update`) and serves a folder. New routines become casts, following the [Rune laws](https://github.com/devneet-id/lore/blob/main/realms/rune/lore/acts/4-the-beyond/laws.md) (shebang on line 1, keep the `#sentinel-*` markers).
 
 ## Conventions
 

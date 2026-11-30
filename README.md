@@ -2,7 +2,7 @@
 
 The **workshop** of the Exura series — where **exuracss**, **exurajs** and **exuraphp** are explored and tried, one possibility at a time.
 
-The packages live in their own repositories. This repo fetches their released files into `core/` with `php exura`, and serves a folder that uses them with `php cast`:
+The packages live in their own repositories. This workshop is the **`dev` branch of devneet-id/exura**: `php cast init` clones the three packages into `core/`, and `php cast` serves a folder that uses them:
 
 - **`exploration/`** — every component of the three packages, ready to read and copy, and a complete app (CRUD + API).
 - **`scenario/`** — one possibility per folder. There are no tests: if something is wrong, it shows in the scenario that uses it.
@@ -14,11 +14,10 @@ Both runites are shaped with [Rune](https://github.com/devneet-id/rune).
 ## Layout
 
 ```
-exura-dev/
-├── exura                 runite — fetch Exura from the CDN into core/ (a tag or a branch)
+exura (dev)/
 ├── cast                  runite — the development server: serve exploration/ or a scenario
 ├── router.php            the router cast gives the server: /core/* and front controllers
-├── core/                 exura.css · exura-clip.css · exura.js · exura.php (fetched, not committed)
+├── core/                 clones of exuracss · exurajs · exuraphp (git-ignored); pages get their dist/
 ├── exploration/
 │   ├── index.html        everything, listed
 │   ├── exuracss/         components · layout · text & ring · color balancing · clip
@@ -43,11 +42,7 @@ composer install
 ```
 
 ```bash
-php exura setup --dist=core/ --tags=1.1.0 --install
-```
-
-```bash
-php exura css --part=clip
+php cast init
 ```
 
 ```bash
@@ -56,16 +51,16 @@ php cast exploration
 
 Open http://localhost:8080.
 
-## Fetch — `php exura`
+## Core — `php cast init` · `use` · `update`
 
 | Cast | What it does |
 |---|---|
-| `php exura setup --dist=core/ --tags=1.1.0 --install` | write the settings into the runite, then fetch css, js and php |
-| `php exura css` · `php exura css --part=clip` | exura.css · exura-clip.css |
-| `php exura js` · `php exura php` | exura.js · exura.php |
-| `php exura css --remove` | remove a file (same for `js`, `php`, `--part=clip`) |
+| `php cast init` | clone exuracss, exurajs and exuraphp into `core/`, on `1.x` |
+| `php cast use --exurajs=<branch>` | put a package on a branch (an agent's branch, a tag); `--exuracss`, `--exuraphp` the same |
+| `php cast use` | every package back on `1.x` |
+| `php cast update` | pull this workshop and every clone of `core/` |
 
-`--tags` takes a tag (`1.1.0`) or a branch (`1.x` = the latest of 1.x). Keep `--dist=core/`: every page links `/core/…`.
+Pages link `/core/exura.css`, `/core/exura-clip.css`, `/core/exura.js`; the router answers them from each clone's `dist/`. PHP requires `core/exuraphp/dist/exura.php`.
 
 ## Serve — `php cast`
 
@@ -75,12 +70,12 @@ Open http://localhost:8080.
 | `php cast scenario --name=exuracss-grid` | one scenario; without `--name` it lists them and asks |
 | `php cast serve --path=<folder>` | any folder of this repo |
 
-Every cast takes `--port=8080`, `--host=localhost` and `--public`. The folder becomes the site root, `core/` is served beside it as `/core/`, and a path that is not a file goes to the nearest `index.php` (exuraphp routes) or else `index.html` (exurajs router). A missing file of `core/` is named with the `php exura` cast that fetches it.
+Every cast takes `--port=8080`, `--host=localhost` and `--public`. The folder becomes the site root, `core/` is served beside it as `/core/`, and a path that is not a file goes to the nearest `index.php` (exuraphp routes) or else `index.html` (exurajs router). A missing file of `core/` says to run `php cast init`.
 
 ## The cycle of a change
 
 1. Change a package in its own repository; release a tag, or push to its branch.
-2. Here: `php exura setup --tags=<tag or branch> --install` (and `php exura css --part=clip`).
+2. Here: `php cast use --<package>=<branch>` (or `php cast update` after a merge to `1.x`).
 3. `php cast exploration` and the scenarios that touch the change: every page says what must hold.
 4. Something new or broken that no page shows? Add a scenario (see [scenario/README.md](scenario/README.md)), or a section to `exploration/`.
 
