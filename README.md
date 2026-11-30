@@ -132,43 +132,38 @@ php cast version --up          # bump the version
 
 ## Working on this realm
 
-| Repo | What it is |
+| Where | What it is |
 |---|---|
-| [`devneet-id/exuracss`](https://github.com/devneet-id/exuracss) | the CSS package — default branch `1.x`; `src/` → `dist/`; its issues live here |
-| [`devneet-id/exurajs`](https://github.com/devneet-id/exurajs) | the JavaScript package — default branch `1.x`; its issues live here |
-| [`devneet-id/exuraphp`](https://github.com/devneet-id/exuraphp) | the PHP package — default branch `1.x`; its issues live here |
-| [`devneet-id/exura-dev`](https://github.com/devneet-id/exura-dev) | the workshop — `scenario/` (one possibility per folder, checked in the page) and `exploration/` (every component); fetches the packages into `core/` |
-| [`devneet-id/exura`](https://github.com/devneet-id/exura) | the home of the series — the intro and the website; the docs now live here in lore |
+| [`devneet-id/exuracss`](https://github.com/devneet-id/exuracss) `1.x` | the CSS package — `src/` → `dist/`; its issues live here |
+| [`devneet-id/exurajs`](https://github.com/devneet-id/exurajs) `1.x` | the JavaScript package; its issues live here |
+| [`devneet-id/exuraphp`](https://github.com/devneet-id/exuraphp) `1.x` | the PHP package; its issues live here |
+| [`devneet-id/exura`](https://github.com/devneet-id/exura/tree/dev) `dev` | the workshop — `scenario/` (one possibility per folder, checked in the page) and `exploration/` (every component); **no history in common with `main`** |
+| [`devneet-id/exura`](https://github.com/devneet-id/exura) `main` | the home of the series — the intro and the website; the docs live here in lore |
 | `devneet-id/exura-skill` | what an agent needs to *use* Exura — not written yet |
 
-Requirements: **PHP 8.1+** and **Composer**.
+On `dev`, the packages live in `core/` (git-ignored): clones of the three repos, on `1.x` or on an agent's branch. Pages link `/core/exura.css`, `/core/exura.js`…; the router answers them from each clone's `dist/`.
 
-**Clone and initialise** — the workshop is enough to start; it fetches the released files from the CDN:
+Requirements: **PHP 8.1+**, **Composer**, **git**.
+
+**Clone and initialise:**
 ```bash
-git clone https://github.com/devneet-id/exura-dev.git
+git clone --branch dev https://github.com/devneet-id/exura.git exura-dev
 cd exura-dev
 composer install
-php exura setup --dist=core/ --tags=1.1.0 --install
-php exura css --part=clip
+php cast init
 php cast scenario
 ```
-`php cast exploration` serves every component at http://localhost:8080. A package you work on is cloned beside it, and built with its own runite:
-```bash
-git clone https://github.com/devneet-id/exurajs.git
-cd exurajs
-composer install
-php cast build --min=true
-```
+`php cast init` clones exuracss, exurajs and exuraphp into `core/` on `1.x`; `php cast update` pulls `dev` and every clone later. `php cast exploration` serves every component at http://localhost:8080. A package is built inside its clone with its own runite (`cd core/exurajs && composer install && php cast build --min=true`).
 
-**Test an agent's branch** — the agent names it in its pull requests: one in the package, its scenario in `exura-dev`.
+**Test an agent's branch** — the agent names its branches in its pull requests: the fix in the package, its scenario on `dev`:
 ```bash
-cd exura-dev && git fetch origin && git checkout <branch> && git pull
-php exura setup --tags=<commit> --install
+git fetch origin && git switch <agent-branch>-dev && git pull
+php cast use --exurajs=<agent-branch>
 php cast scenario --name=<scenario>
 ```
-`--tags` takes a tag, a branch without `/` (`1.x`), or a **commit**: an agent's branch is named `claude/…`, so take the head commit of its package pull request (`git rev-parse origin/<branch>` in the package). The agent builds `dist/` in that pull request, so the CDN serves it. The scenario that showed ✗ on the release must show ✓; the pull requests say what to look for. Then merge or send it back, go back to `1.x` / `main`, `git pull`, `git branch -d <branch>`.
+The scenario must show ✗ on `1.x` (`php cast use`) and ✓ on the agent's branch; the pull requests say what to look for. Then merge or send it back, and go home: `git switch dev && git pull`, `php cast use`, `git branch -d <agent-branch>-dev`. *(The workflow on `dev` is still being discussed with anwarachilles.)*
 
-**Release** — a package release is the release owner's yes ([covenant/release.md](../../covenant/release.md)): raise the version (`php cast version --up`), build, tag. Then `php exura setup --tags=<new>` in exura-dev, and this realm follows the release: the package folders here are updated from the PRs' *Lore* lines.
+**Release** — a package release is the release owner's yes ([covenant/release.md](../../covenant/release.md)): raise the version (`php cast version --up`), build, tag. Then `php cast update` on `dev`, and this realm follows the release: the package folders here are updated from the PRs' *Lore* lines.
 
 Building something with Exura? Keep a `JOURNEY.md` and share it — see [covenant/journey.md](../../covenant/journey.md).
 
