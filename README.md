@@ -1,5 +1,7 @@
 # Exura
 
+> This is the `docs` branch of devneet-id/exura, taken from lore `realms/exura/` (history kept).
+
 **Exura** is a series of three super-light frameworks — **exuracss** for CSS, **exurajs** for JavaScript, **exuraphp** for PHP. Each mirrors what a modern framework in its field can do, packed into **a single file** with no runtime dependencies and no build step for the user. Use one, two, or all three. These pages describe the released version.
 
 > One philosophy — minimalist, semantic-first, modern — across three layers of the stack.
@@ -121,7 +123,7 @@ Exura is here to assist — not to intrude.
 
 ## Shaped with Rune
 
-Every package is shaped with **[Rune](../rune/README.md)** — a lore-driven, modular concept beneath PHP that responds to development rather than dictating it. Each package has a runite, `cast`, that turns `src/` into `dist/`:
+Every package is shaped with **[Rune](https://github.com/devneet-id/lore/blob/main/realms/rune/README.md)** — a lore-driven, modular concept beneath PHP that responds to development rather than dictating it. Each package has a runite, `cast`, that turns `src/` into `dist/`:
 
 ```shell
 composer install
@@ -163,10 +165,10 @@ php cast scenario --name=<scenario>
 ```
 The scenario must show ✗ on `1.x` (`php cast use`) and ✓ on the agent's branch; the pull requests say what to look for. Then merge or send it back, and go home: `git switch dev && git pull`, `php cast use`, `git branch -d <agent-branch>-dev`. *(The workflow on `dev` is still being discussed with anwarachilles.)*
 
-**Release** — a package release is the release owner's yes ([covenant/release.md](../../covenant/release.md)): raise the version (`php cast version --up`), build, tag. Then `php cast update` on `dev`, and this realm follows the release: the package folders here are updated from the PRs' *Lore* lines.
+**Release** — a package release is the release owner's yes ([covenant/release.md](https://github.com/devneet-id/lore/blob/main/covenant/release.md)): raise the version (`php cast version --up`), build, tag. Then `php cast update` on `dev`, and this realm follows the release: the package folders here are updated from the PRs' *Lore* lines.
 
-Building something with Exura? Keep a `JOURNEY.md` and share it — see [covenant/journey.md](../../covenant/journey.md).
+Building something with Exura? Keep a `JOURNEY.md` and share it — see [covenant/journey.md](https://github.com/devneet-id/lore/blob/main/covenant/journey.md).
 
 ---
 
-**Next →** members: [chronicle/README.md](../../chronicle/README.md) — the track record; go into a package folder when the work needs it. Users: the package you use is the end of your path.
+**Next →** members: the issues of [devneet-id/exura](https://github.com/devneet-id/exura/issues) — the work and its memory; the laws in [LAWS.md](https://github.com/devneet-id/lore/blob/main/LAWS.md). Users: the package you use is the end of your path.
