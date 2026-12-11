@@ -2,7 +2,7 @@
 
 For humans and AI agents. Start with [WORKFLOW.md](WORKFLOW.md) — the roles of the repositories and the cycle explore → issue → develop → release —.
 
-Knowledge of the series lives in [devneet-id/lore](https://github.com/devneet-id/lore) (`realms/exura/`); read it first.
+An agent starts in lore: [realms/exura](https://github.com/devneet-id/lore/tree/main/realms/exura) for the series, [LAWS.md](https://github.com/devneet-id/lore/blob/main/LAWS.md) for the laws that bind members.
 
 ## Laws
 
