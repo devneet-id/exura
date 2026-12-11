@@ -13,6 +13,8 @@
 **Exura** is a series of three super-light frameworks — one for **CSS**, one for **JavaScript**, one for **PHP**.
 Each mirrors what a modern framework in its field can do, packed into **a single file** with no runtime dependencies and no build step for the user.
 
+> **Lore:** docs and how to work on Exura — [realms/exura](https://github.com/devneet-id/lore/tree/main/realms/exura) · members: [LAWS.md](https://github.com/devneet-id/lore/blob/main/LAWS.md)
+
 ```html
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/devneet-id/exuracss@1.x/dist/exura.min.css">
 <script src="https://cdn.jsdelivr.net/gh/devneet-id/exurajs@1.x/dist/exura.min.js"></script>
